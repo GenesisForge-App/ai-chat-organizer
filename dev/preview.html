@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal AI Chat Organizer — Local Preview</title>
+  <style>
+    /* Intentionally aggressive host styles to verify Shadow DOM isolation */
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: #f4f4f5;
+      color: #18181b;
+      padding: 32px;
+      padding-right: 420px;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      max-width: 680px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      font-size: 14px;
+    }
+
+    code {
+      background: #f4f4f5;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    p {
+      font-family: system-ui, sans-serif;
+      color: #52525b;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Universal AI Chat Organizer — Dev Preview</h1>
+
+  <div class="card">
+    <p>
+      This local preview mounts <code>core/ui.js</code> inside an open Shadow DOM against
+      <code>adapters/mockAdapter.js</code> (40 chats, nested <code>" / "</code> folders,
+      and virtual parents).
+    </p>
+    <p>
+      Try searching, multi-selecting chats, dragging chats onto a <strong>virtual</strong>
+      folder to materialize it, or renaming <code>Work</code> (notice <code>Workshop</code>
+      remains untouched).
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top: 0; font-size: 16px; font-family: system-ui, sans-serif;">
+      Mock Platform Capabilities
+    </h2>
+    <div class="controls">
+      <label>
+        <input type="checkbox" id="cap-one-way" />
+        <span><strong>Claude mode:</strong> <code>moveIsOneWay: true</code> (shows confirmation modal before moving chats)</span>
+      </label>
+      <label>
+        <input type="checkbox" id="cap-delete-chats" />
+        <span><strong>Gemini mode:</strong> <code>deleteDeletesChats: true</code> (requires double-confirmation before deleting folders)</span>
+      </label>
+    </div>
+  </div>
+
+  <script>
+    window.__AI_CHAT_ORGANIZER_MANUAL_BOOT__ = true;
+  </script>
+  <script type="module">
+    import { MockAdapter } from "../adapters/mockAdapter.js";
+    import { bootstrap } from "../core/bootstrap.js";
+
+    const adapter = new MockAdapter({ minDelayMs: 80, maxDelayMs: 180 });
+    const { ui } = await bootstrap({ adapter, mountTarget: document.body });
+
+    const oneWayCheckbox = document.getElementById("cap-one-way");
+    const deleteChatsCheckbox = document.getElementById("cap-delete-chats");
+
+    oneWayCheckbox.addEventListener("change", () => {
+      adapter.capabilities.moveIsOneWay = oneWayCheckbox.checked;
+    });
+
+    deleteChatsCheckbox.addEventListener("change", () => {
+      adapter.capabilities.deleteDeletesChats = deleteChatsCheckbox.checked;
+    });
+
+    window.__DEV_PREVIEW__ = { adapter, ui };
+  </script>
+</body>
+</html>
